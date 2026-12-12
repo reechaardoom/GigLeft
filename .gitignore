@@ -1,0 +1,18 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+
+# Signier-Schlüssel und fertige APKs nie hochladen
+*.jks
+*.keystore
+keystore.properties
+*.apk
+*.aab
+/app/release/
