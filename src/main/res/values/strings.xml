@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Standard: Englisch. Deutsch steht in values-de/strings.xml. -->
+<resources>
+    <string name="app_name" translatable="false">GigLeft</string>
+    <string name="titel" translatable="false">GigLeft</string>
+    <string name="intern">Internal</string>
+    <string name="intern_kurz">Int</string>
+    <string name="sd">SD card</string>
+    <string name="sd_kurz">SD</string>
+    <string name="laedt">loading …</string>
+    <string name="keine_sd">not inserted</string>
+    <string name="stand">Updated %1$s · tap to refresh</string>
+    <string name="prozent">%1$d%%</string>
+    <string name="gb_frei">%1$s GB free</string>
+    <string name="gb_belegt">%1$s / %2$s GB used</string>
+    <string name="widget_beschreibung">Used storage on internal storage and SD card – resizable</string>
+    <string name="hinweis">Widget: long-press the home screen → Widgets → GigLeft. Resize it from 1×1 up to 3×3.</string>
+</resources>

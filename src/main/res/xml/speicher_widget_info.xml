@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Startet als 2×2, lässt sich auf 1×1 verkleinern und bis 3×3 vergrößern -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_beschreibung"
+    android:initialLayout="@layout/widget_speicher"
+    android:previewLayout="@layout/widget_speicher"
+    android:minWidth="60dp"
+    android:minHeight="60dp"
+    android:minResizeWidth="30dp"
+    android:minResizeHeight="30dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />
