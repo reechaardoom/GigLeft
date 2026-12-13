@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Standard: Englisch. Deutsch steht in values-de/strings.xml. -->
+<resources>
+    <string name="app_name" translatable="false">GigLeft</string>
+    <string name="titel" translatable="false">GigLeft</string>
+    <string name="intern">Internal</string>
+    <string name="intern_kurz">Int</string>
+    <string name="sd">SD card</string>
+    <string name="sd_kurz">SD</string>
+    <string name="laedt">loading …</string>
+    <string name="keine_sd">not inserted</string>
+    <string name="stand">Updated %1$s · tap to refresh</string>
+    <string name="prozent">%1$d%%</string>
+    <string name="gb_frei">%1$s GB free</string>
+    <string name="gb_belegt">%1$s / %2$s GB used</string>
+    <string name="widget_beschreibung">Used storage on internal storage and SD card – resizable</string>
+    <string name="hinweis">Widget: long-press the home screen → Widgets → GigLeft. Resize it from 1×1 up to 3×3.</string>
+    <!-- ROM-Ordner -->
+    <string name="rom_karte_titel">ROM folder</string>
+    <string name="rom_aus">Optional: choose your ROM folder and the 3×3 widget shows which systems take up the most space. GigLeft only gets access to that one folder and only reads folder and file sizes.</string>
+    <string name="rom_waehlen">Choose folder</string>
+    <string name="rom_aendern">Change folder</string>
+    <string name="rom_entfernen">Remove</string>
+    <string name="rom_keine_auswahl">This device has no folder picker.</string>
+    <string name="rom_status_scannt">%1$s · scanning …</string>
+    <string name="rom_status">%1$s · %2$d folders · %3$s · as of %4$s</string>
+    <string name="rom_titel">%1$s (%2$s)</string>
+    <string name="ort_intern">internal</string>
+    <string name="ort_sd">SD</string>
+    <string name="rom_scannt">Scanning ROM folder …</string>
+    <string name="rom_leer">No subfolders found.</string>
+</resources>

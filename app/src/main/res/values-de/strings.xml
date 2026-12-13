@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Deutsch: wird automatisch genommen, wenn die Systemsprache Deutsch ist. -->
+<resources>
+    <string name="intern">Intern</string>
+    <string name="intern_kurz">Int</string>
+    <string name="sd">SD-Karte</string>
+    <string name="sd_kurz">SD</string>
+    <string name="laedt">lädt …</string>
+    <string name="keine_sd">nicht eingelegt</string>
+    <string name="stand">Stand %1$s · tippen zum Aktualisieren</string>
+    <string name="prozent">%1$d %%</string>
+    <string name="gb_frei">%1$s GB frei</string>
+    <string name="gb_belegt">%1$s / %2$s GB belegt</string>
+    <string name="widget_beschreibung">Belegter Speicher intern und auf der SD-Karte – Größe frei änderbar</string>
+    <string name="hinweis">Widget: Startbildschirm lange drücken → Widgets → GigLeft. Größe lässt sich von 1×1 bis 3×3 ändern.</string>
+    <!-- ROM-Ordner -->
+    <string name="rom_karte_titel">ROM-Ordner</string>
+    <string name="rom_aus">Optional: Wähle deinen ROM-Ordner, dann zeigt das 3×3-Widget, welche Systeme am meisten Platz belegen. GigLeft bekommt nur Zugriff auf diesen einen Ordner und liest nur Ordner- und Dateigrößen.</string>
+    <string name="rom_waehlen">Ordner wählen</string>
+    <string name="rom_aendern">Ordner ändern</string>
+    <string name="rom_entfernen">Entfernen</string>
+    <string name="rom_keine_auswahl">Auf diesem Gerät gibt es keine Ordnerauswahl.</string>
+    <string name="rom_status_scannt">%1$s · wird gescannt …</string>
+    <string name="rom_status">%1$s · %2$d Ordner · %3$s · Stand %4$s</string>
+    <string name="rom_titel">%1$s (%2$s)</string>
+    <string name="ort_intern">intern</string>
+    <string name="ort_sd">SD</string>
+    <string name="rom_scannt">ROM-Ordner wird gescannt …</string>
+    <string name="rom_leer">Keine Unterordner gefunden.</string>
+</resources>

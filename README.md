@@ -19,6 +19,12 @@ Made for the **AYN Thor** with the **Cocoon** frontend, but it works on any Andr
   - **2×1**: side by side
   - **2×2**: big percentages plus used / total GB
   - **3×3**: "GigLeft" header, used, total and free space for both
+  - **With a ROM folder chosen**, the tall sizes show your ROM folders:
+    - **3×3**: internal and SD side by side, below them the largest system folders with pixel-art console icons
+    - **2×3**: the same in a narrower layout
+    - **1×3**: percentages on top, below them icons and sizes
+    - as many folders as fit into the widget's height (up to 10)
+- **Optional ROM folder breakdown:** pick your ROM folder in the app; the app lists every system folder with its icon and size, and the tall widget sizes show which systems take up the most space (e.g. PS2 84 GB, Switch 61 GB …). Folders are recognised by name (`ps2`, `PS2`, `playstation2`, …); unknown folders get a neutral controller icon
 - **Tap to refresh**; also refreshes automatically every 30 minutes
 - **App view** with animated rings, black background, landscape layout for the Thor's top screen
 - Shows "not inserted" when no SD card is present
@@ -27,7 +33,9 @@ Made for the **AYN Thor** with the **Cocoon** frontend, but it works on any Andr
 
 ## Privacy
 
-GigLeft requests **no permissions**: no internet, no file access, no analytics. It only reads used and total storage size from the system.
+GigLeft requests **no permissions**: no internet, no general file access, no analytics. It only reads used and total storage size from the system.
+
+The ROM folder feature is optional. If you use it, you pick one folder in Android's own folder picker, and GigLeft gets read access to **that folder only**. It reads folder names and file sizes, never file contents. You can remove the folder in the app at any time, which also gives the access back.
 
 ## Install
 
@@ -42,6 +50,10 @@ If Android Studio asks for a Gradle JVM, pick **JDK 17 or 21**.
 
 - minSdk 30 (Android 11), targetSdk 34
 - Kotlin, no external libraries
+
+## Pixel art
+
+The console icons are original pixel art drawn for GigLeft. They are simplified drawings, not official artwork. Game Boy, Nintendo DS, PlayStation and all other console names are trademarks of their respective owners; GigLeft is not affiliated with them.
 
 ## License
 
