@@ -4,13 +4,18 @@ A small, resizable Android home screen widget that shows how much storage is use
 
 Made for the **AYN Thor** with the **Cocoon** frontend, but it works on any Android 11+ device and launcher.
 
-<!-- Screenshots: put images in a /screenshots folder and uncomment
 <p>
-  <img src="screenshots/widget-1x1.jpg" width="160">
-  <img src="screenshots/widget-2x1.jpg" width="320">
-  <img src="screenshots/widget-3x3.jpg" width="320">
+  <img src="screenshots/widget-3x3.jpg" width="360" alt="3×3 widget with ROM folders">
+  <img src="screenshots/widget-small.jpg" width="440" alt="Smaller widget sizes">
 </p>
--->
+<p>
+  <img src="screenshots/app-top.jpg" width="400" alt="App: internal storage and SD card">
+  <img src="screenshots/app-list.jpg" width="400" alt="App: ROM folders by system">
+</p>
+<p>
+  <img src="screenshots/app-hidden.jpg" width="400" alt="App: hidden folders, expanded">
+  <img src="screenshots/widget-loading.jpg" width="110" alt="Loading animation">
+</p>
 
 ## Features
 
