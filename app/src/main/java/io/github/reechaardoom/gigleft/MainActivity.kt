@@ -31,7 +31,6 @@ class MainActivity : Activity() {
             .setText(R.string.sd)
 
         // Irgendwo antippen = neu laden
-        findViewById<View>(R.id.app_root).setOnClickListener { aktualisieren() }
 
         // ROM-Ordner: Android-Ordnerauswahl öffnen
         findViewById<View>(R.id.rom_waehlen).setOnClickListener {
@@ -40,6 +39,11 @@ class MainActivity : Activity() {
             } catch (e: ActivityNotFoundException) {
                 findViewById<TextView>(R.id.rom_status).setText(R.string.rom_keine_auswahl)
             }
+        }
+        findViewById<View>(R.id.rom_neu).setOnClickListener {
+            RomScanJob.jetzt(this)
+            aktualisieren()
+            aufScanWarten()
         }
         findViewById<View>(R.id.rom_entfernen).setOnClickListener {
             RomOrdner.entfernen(this)
@@ -56,16 +60,36 @@ class MainActivity : Activity() {
             RomScanJob.jetzt(this)
             RomScanJob.planen(this)
             aktualisieren()
-            // Der erste Scan läuft im Hintergrund – Anzeige kurz danach noch einmal auffrischen
-            val root = findViewById<View>(R.id.app_root)
-            root.postDelayed({ aktualisieren() }, 3000)
-            root.postDelayed({ aktualisieren() }, 15000)
+            aufScanWarten()
         }
     }
 
     override fun onResume() {
         super.onResume()
         aktualisieren()
+        if (RomScanJob.laeuft) aufScanWarten()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        findViewById<View>(R.id.app_root).removeCallbacks(scanPruefen)
+    }
+
+    /** Prüft alle 2 Sekunden, ob der Scan fertig ist, und frischt dann die Anzeige auf. */
+    private val scanPruefen = object : Runnable {
+        override fun run() {
+            if (RomScanJob.laeuft) {
+                findViewById<View>(R.id.app_root).postDelayed(this, 2000)
+            } else {
+                aktualisieren()
+            }
+        }
+    }
+
+    private fun aufScanWarten() {
+        val root = findViewById<View>(R.id.app_root)
+        root.removeCallbacks(scanPruefen)
+        root.postDelayed(scanPruefen, 2000)
     }
 
     private fun aktualisieren() {
@@ -83,6 +107,7 @@ class MainActivity : Activity() {
         val status = findViewById<TextView>(R.id.rom_status)
         val waehlen = findViewById<TextView>(R.id.rom_waehlen)
         val entfernen = findViewById<View>(R.id.rom_entfernen)
+        val neu = findViewById<View>(R.id.rom_neu)
         val listeView = findViewById<ViewGroup>(R.id.rom_liste)
         listeView.removeAllViews()
 
@@ -90,15 +115,21 @@ class MainActivity : Activity() {
             status.setText(R.string.rom_aus)
             waehlen.setText(R.string.rom_waehlen)
             entfernen.visibility = View.GONE
+            neu.visibility = View.GONE
             return
         }
         waehlen.setText(R.string.rom_aendern)
         entfernen.visibility = View.VISIBLE
+        neu.visibility = if (RomScanJob.laeuft) View.GONE else View.VISIBLE
 
         val liste = RomOrdner.ergebnis(this)
         val stand = RomOrdner.stand(this)
         status.text = when {
             stand == 0L -> getString(R.string.rom_status_scannt, RomOrdner.titel(this))
+            RomScanJob.laeuft -> getString(
+                R.string.rom_status_laeuft, RomOrdner.titel(this),
+                DateFormat.getTimeFormat(this).format(Date(stand))
+            )
             else -> getString(
                 R.string.rom_status, RomOrdner.titel(this), liste.size,
                 Speicher.groesse(liste.sumOf { it.bytes }),

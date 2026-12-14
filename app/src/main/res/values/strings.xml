@@ -9,7 +9,7 @@
     <string name="sd_kurz">SD</string>
     <string name="laedt">loading …</string>
     <string name="keine_sd">not inserted</string>
-    <string name="stand">Updated %1$s · tap to refresh</string>
+    <string name="stand">Updated %1$s</string>
     <string name="prozent">%1$d%%</string>
     <string name="gb_frei">%1$s GB free</string>
     <string name="gb_belegt">%1$s / %2$s GB used</string>
@@ -29,4 +29,6 @@
     <string name="ort_sd">SD</string>
     <string name="rom_scannt">Scanning ROM folder …</string>
     <string name="rom_leer">No subfolders found.</string>
+    <string name="rom_neu_scannen">Rescan</string>
+    <string name="rom_status_laeuft">%1$s · scanning … · last result %2$s</string>
 </resources>

@@ -18,20 +18,31 @@ class RomScanJob : JobService() {
 
     override fun onStartJob(params: JobParameters): Boolean {
         abgebrochen = false
+        laeuft = true
         Thread {
-            RomOrdner.scannen(applicationContext) { abgebrochen }
-            if (!abgebrochen) SpeicherWidget.alleAktualisieren(applicationContext)
-            jobFinished(params, false)
+            try {
+                RomOrdner.scannen(applicationContext) { abgebrochen }
+            } finally {
+                laeuft = false
+                if (!abgebrochen) SpeicherWidget.alleAktualisieren(applicationContext)
+                jobFinished(params, false)
+            }
         }.start()
         return true // läuft noch im eigenen Thread
     }
 
     override fun onStopJob(params: JobParameters): Boolean {
         abgebrochen = true
+        laeuft = false
         return true // später erneut versuchen
     }
 
     companion object {
+        /** true, solange ein Scan läuft (für die Anzeige in der App). */
+        @Volatile
+        var laeuft = false
+            private set
+
         private const val ID_JETZT = 4201
         private const val ID_REGELMAESSIG = 4202
         private const val ALLE_6_STUNDEN = 6L * 60 * 60 * 1000
@@ -42,6 +53,7 @@ class RomScanJob : JobService() {
         /** Sofort einmal scannen (z. B. nach der Ordnerauswahl oder beim Antippen des Widgets). */
         fun jetzt(ctx: Context) {
             if (!RomOrdner.gesetzt(ctx)) return
+            laeuft = true // sofort anzeigen, auch wenn Android den Job erst gleich startet
             scheduler(ctx).schedule(
                 JobInfo.Builder(ID_JETZT, komponente(ctx))
                     .setOverrideDeadline(0)

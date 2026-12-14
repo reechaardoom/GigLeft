@@ -7,7 +7,7 @@
     <string name="sd_kurz">SD</string>
     <string name="laedt">lädt …</string>
     <string name="keine_sd">nicht eingelegt</string>
-    <string name="stand">Stand %1$s · tippen zum Aktualisieren</string>
+    <string name="stand">Stand %1$s</string>
     <string name="prozent">%1$d %%</string>
     <string name="gb_frei">%1$s GB frei</string>
     <string name="gb_belegt">%1$s / %2$s GB belegt</string>
@@ -27,4 +27,6 @@
     <string name="ort_sd">SD</string>
     <string name="rom_scannt">ROM-Ordner wird gescannt …</string>
     <string name="rom_leer">Keine Unterordner gefunden.</string>
+    <string name="rom_neu_scannen">Neu scannen</string>
+    <string name="rom_status_laeuft">%1$s · wird gescannt … · letzter Stand %2$s</string>
 </resources>

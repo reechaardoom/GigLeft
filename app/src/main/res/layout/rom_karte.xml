@@ -15,26 +15,10 @@
         android:textColor="#FFFFFF"
         android:textSize="20sp" />
 
-    <TextView
-        android:id="@+id/rom_status"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:textColor="#DDFFFFFF"
-        android:textSize="15sp" />
-
-    <!-- Übersicht aller Ordner, größte zuerst (wird im Code gefüllt) -->
-    <LinearLayout
-        android:id="@+id/rom_liste"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:orientation="vertical" />
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="12dp"
         android:orientation="horizontal">
 
         <TextView
@@ -51,6 +35,18 @@
             android:textSize="15sp" />
 
         <TextView
+            android:id="@+id/rom_neu"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:focusable="true"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp"
+            android:text="@string/rom_neu_scannen"
+            android:textColor="#4FC3F7"
+            android:textSize="15sp" />
+
+        <TextView
             android:id="@+id/rom_entfernen"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -62,4 +58,21 @@
             android:textColor="#AAFFFFFF"
             android:textSize="15sp" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/rom_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:textColor="#DDFFFFFF"
+        android:textSize="15sp" />
+
+    <!-- Übersicht aller Ordner, größte zuerst (wird im Code gefüllt) -->
+    <LinearLayout
+        android:id="@+id/rom_liste"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="vertical" />
+
 </LinearLayout>
