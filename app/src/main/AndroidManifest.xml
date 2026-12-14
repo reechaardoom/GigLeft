@@ -29,6 +29,21 @@
                 android:resource="@xml/speicher_widget_info" />
         </receiver>
 
+        <!-- Unsichtbar: öffnet einen ROM-Unterordner im Datei-Manager (auch aus dem Widget) -->
+        <activity
+            android:name=".OrdnerOeffnen"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Liefert die Kacheln der scrollbaren System-Liste im Widget -->
+        <service
+            android:name=".RomListeService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
         <!-- Scannt den optionalen ROM-Ordner im Hintergrund -->
         <service
             android:name=".RomScanJob"

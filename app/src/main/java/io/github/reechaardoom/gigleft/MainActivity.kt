@@ -18,6 +18,9 @@ class MainActivity : Activity() {
         private const val ORDNER_WAEHLEN = 1
     }
 
+    /** Ist die Liste der ausgeblendeten Ordner aufgeklappt? */
+    private var ausgeklappt = false
+
     private val blau = 0xFF4FC3F7.toInt()
     private val orange = 0xFFFFB74D.toInt()
 
@@ -29,8 +32,6 @@ class MainActivity : Activity() {
             .setText(R.string.intern)
         findViewById<View>(R.id.karte_sd).findViewById<TextView>(R.id.karte_titel)
             .setText(R.string.sd)
-
-        // Irgendwo antippen = neu laden
 
         // ROM-Ordner: Android-Ordnerauswahl öffnen
         findViewById<View>(R.id.rom_waehlen).setOnClickListener {
@@ -116,6 +117,8 @@ class MainActivity : Activity() {
             waehlen.setText(R.string.rom_waehlen)
             entfernen.visibility = View.GONE
             neu.visibility = View.GONE
+            findViewById<View>(R.id.rom_ausgeblendet).visibility = View.GONE
+            findViewById<View>(R.id.rom_ausgeblendet_liste).visibility = View.GONE
             return
         }
         waehlen.setText(R.string.rom_aendern)
@@ -137,18 +140,53 @@ class MainActivity : Activity() {
             )
         }
 
-        // Übersicht: alle Ordner mit Icon, Name, Größe und Anteil am größten Ordner
-        val groesster = liste.maxOfOrNull { it.bytes } ?: 0L
-        for (eintrag in liste) {
-            val konsole = Systeme.erkennen(eintrag.ordner)
-            val zeile = layoutInflater.inflate(R.layout.rom_zeile_app, listeView, false)
-            zeile.findViewById<ImageView>(R.id.zeile_icon).setImageResource(konsole.icon)
-            zeile.findViewById<TextView>(R.id.zeile_name).text = konsole.name
-            zeile.findViewById<TextView>(R.id.zeile_groesse).text = Speicher.groesse(eintrag.bytes)
-            zeile.findViewById<ProgressBar>(R.id.zeile_balken).progress =
-                if (groesster > 0) (eintrag.bytes * 1000 / groesster).toInt() else 0
-            listeView.addView(zeile)
+        // Übersicht: alle Systeme mit Icon, Name, Größe und Anteil am größten Ordner
+        val versteckt = RomOrdner.ausgeblendetEintraege(this)
+        val groesster = (liste + versteckt).maxOfOrNull { it.bytes } ?: 0L
+        val konsolen = Systeme.anzeigen(liste)
+        for ((i, eintrag) in liste.withIndex()) {
+            listeView.addView(zeileBauen(listeView, eintrag, konsolen[i], groesster))
         }
+
+        // Ordner, die kein bekanntes System sind: zugeklappt, auf Wunsch aufklappbar
+        val kopf = findViewById<TextView>(R.id.rom_ausgeblendet)
+        val versteckteListe = findViewById<ViewGroup>(R.id.rom_ausgeblendet_liste)
+        versteckteListe.removeAllViews()
+        if (versteckt.isEmpty()) {
+            kopf.visibility = View.GONE
+            versteckteListe.visibility = View.GONE
+        } else {
+            kopf.visibility = View.VISIBLE
+            kopf.text = getString(
+                if (ausgeklappt) R.string.rom_ausgeblendet_auf else R.string.rom_ausgeblendet_zu,
+                versteckt.size
+            )
+            kopf.setOnClickListener {
+                ausgeklappt = !ausgeklappt
+                romKarteFuellen()
+            }
+            versteckteListe.visibility = if (ausgeklappt) View.VISIBLE else View.GONE
+            if (ausgeklappt) {
+                for (eintrag in versteckt) {
+                    val k = Konsole(R.drawable.ic_sys_generic, eintrag.ordner)
+                    versteckteListe.addView(zeileBauen(versteckteListe, eintrag, k, groesster))
+                }
+            }
+        }
+    }
+
+    /** Eine Zeile der Übersicht; Antippen (oder Controller + A) öffnet den Ordner im Datei-Manager. */
+    private fun zeileBauen(eltern: ViewGroup, eintrag: RomEintrag, konsole: Konsole, groesster: Long): View {
+        val zeile = layoutInflater.inflate(R.layout.rom_zeile_app, eltern, false)
+        zeile.findViewById<ImageView>(R.id.zeile_icon).setImageResource(konsole.icon)
+        zeile.findViewById<TextView>(R.id.zeile_name).text = konsole.name
+        zeile.findViewById<TextView>(R.id.zeile_groesse).text = Speicher.groesse(eintrag.bytes)
+        zeile.findViewById<ProgressBar>(R.id.zeile_balken).progress =
+            if (groesster > 0) (eintrag.bytes * 1000 / groesster).toInt() else 0
+        RomOrdner.ordnerId(this, eintrag)?.let { id ->
+            zeile.setOnClickListener { OrdnerOeffnen.oeffnen(this, id) }
+        }
+        return zeile
     }
 
     private fun karteFuellen(karte: View, b: Belegung?, farbe: Int) {

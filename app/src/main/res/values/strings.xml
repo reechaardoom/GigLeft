@@ -31,4 +31,9 @@
     <string name="rom_leer">No subfolders found.</string>
     <string name="rom_neu_scannen">Rescan</string>
     <string name="rom_status_laeuft">%1$s · scanning … · last result %2$s</string>
+    <string name="rom_widget_scan">↻ Rescan</string>
+    <string name="rom_widget_scannt">Scanning …</string>
+    <string name="rom_oeffnen_fehler">No file manager found that can open this folder</string>
+    <string name="rom_ausgeblendet_zu">▸ Hidden folders (%1$d), not a known system</string>
+    <string name="rom_ausgeblendet_auf">▾ Hidden folders (%1$d), not a known system</string>
 </resources>

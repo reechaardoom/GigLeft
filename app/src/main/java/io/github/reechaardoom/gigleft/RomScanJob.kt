@@ -17,6 +17,11 @@ class RomScanJob : JobService() {
     private var abgebrochen = false
 
     override fun onStartJob(params: JobParameters): Boolean {
+        // Nur nachzeichnen (siehe nachzeichnen()), kein Scan
+        if (params.jobId == ID_ZEICHNEN_1 || params.jobId == ID_ZEICHNEN_2) {
+            SpeicherWidget.alleAktualisieren(applicationContext)
+            return false
+        }
         abgebrochen = false
         laeuft = true
         Thread {
@@ -45,6 +50,8 @@ class RomScanJob : JobService() {
 
         private const val ID_JETZT = 4201
         private const val ID_REGELMAESSIG = 4202
+        private const val ID_ZEICHNEN_1 = 4203
+        private const val ID_ZEICHNEN_2 = 4204
         private const val ALLE_6_STUNDEN = 6L * 60 * 60 * 1000
 
         private fun scheduler(ctx: Context) = ctx.getSystemService(JobScheduler::class.java)
@@ -78,6 +85,23 @@ class RomScanJob : JobService() {
                     .setPeriodic(ALLE_6_STUNDEN)
                     .build()
             )
+        }
+
+        /**
+         * Widgets nach 20 und nach 60 Sekunden noch einmal zeichnen. Cocoon baut ein frisch
+         * hinzugefügtes Widget nach dem Bearbeiten neu auf und zeigt dann den Platzhalter,
+         * bis GigLeft wieder zeichnet.
+         */
+        fun nachzeichnen(ctx: Context) {
+            val s = scheduler(ctx)
+            for ((id, sek) in listOf(ID_ZEICHNEN_1 to 20L, ID_ZEICHNEN_2 to 60L)) {
+                s.schedule(
+                    JobInfo.Builder(id, komponente(ctx))
+                        .setMinimumLatency(sek * 1000)
+                        .setOverrideDeadline((sek + 10) * 1000)
+                        .build()
+                )
+            }
         }
 
         fun abbestellen(ctx: Context) {

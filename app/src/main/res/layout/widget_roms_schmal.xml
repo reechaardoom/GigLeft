@@ -72,284 +72,39 @@
         android:layout_width="match_parent"
         android:layout_height="4dp" />
 
-    <!-- Hinweis, solange noch kein Ergebnis da ist -->
-    <TextView
-        android:id="@+id/rom_hinweis"
+    <!-- Scrollbare Liste aller System-Ordner als Kacheln (Inhalt liefert RomListeService) -->
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:layout_marginTop="4dp"
-        android:textColor="#BBFFFFFF"
-        android:textSize="9sp"
-        android:visibility="gone" />
+        android:layout_weight="1">
 
-    <!-- bis zu 10 Zeilen, so viele wie in die Höhe passen -->
-    <LinearLayout
-        android:id="@+id/rom_zeile_1"
-        android:layout_width="match_parent"
-        android:layout_height="22dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:visibility="gone">
+        <ListView
+            android:id="@+id/widget_liste"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:divider="@android:color/transparent"
+            android:dividerHeight="4dp"
+            android:scrollbars="none" />
 
-        <ImageView
-            android:id="@+id/rom_icon_1"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:importantForAccessibility="no"
-            android:scaleType="fitCenter" />
-
+        <!-- erscheint, solange die Liste leer ist -->
         <TextView
-            android:id="@+id/rom_gb_1"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:gravity="end"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:maxLines="1"
+            android:id="@+id/rom_hinweis"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
             android:textColor="#BBFFFFFF"
             android:textSize="10sp" />
-    </LinearLayout>
+    </FrameLayout>
 
-    <LinearLayout
-        android:id="@+id/rom_zeile_2"
+    <!-- Neu scannen (Text kommt aus dem Code: "↻ Neu scannen" bzw. "Scannt …") -->
+    <TextView
+        android:id="@+id/rom_scan"
         android:layout_width="match_parent"
-        android:layout_height="22dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:visibility="gone">
-
-        <ImageView
-            android:id="@+id/rom_icon_2"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:importantForAccessibility="no"
-            android:scaleType="fitCenter" />
-
-        <TextView
-            android:id="@+id/rom_gb_2"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:gravity="end"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:maxLines="1"
-            android:textColor="#BBFFFFFF"
-            android:textSize="10sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/rom_zeile_3"
-        android:layout_width="match_parent"
-        android:layout_height="22dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:visibility="gone">
-
-        <ImageView
-            android:id="@+id/rom_icon_3"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:importantForAccessibility="no"
-            android:scaleType="fitCenter" />
-
-        <TextView
-            android:id="@+id/rom_gb_3"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:gravity="end"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:maxLines="1"
-            android:textColor="#BBFFFFFF"
-            android:textSize="10sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/rom_zeile_4"
-        android:layout_width="match_parent"
-        android:layout_height="22dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:visibility="gone">
-
-        <ImageView
-            android:id="@+id/rom_icon_4"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:importantForAccessibility="no"
-            android:scaleType="fitCenter" />
-
-        <TextView
-            android:id="@+id/rom_gb_4"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:gravity="end"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:maxLines="1"
-            android:textColor="#BBFFFFFF"
-            android:textSize="10sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/rom_zeile_5"
-        android:layout_width="match_parent"
-        android:layout_height="22dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:visibility="gone">
-
-        <ImageView
-            android:id="@+id/rom_icon_5"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:importantForAccessibility="no"
-            android:scaleType="fitCenter" />
-
-        <TextView
-            android:id="@+id/rom_gb_5"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:gravity="end"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:maxLines="1"
-            android:textColor="#BBFFFFFF"
-            android:textSize="10sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/rom_zeile_6"
-        android:layout_width="match_parent"
-        android:layout_height="22dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:visibility="gone">
-
-        <ImageView
-            android:id="@+id/rom_icon_6"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:importantForAccessibility="no"
-            android:scaleType="fitCenter" />
-
-        <TextView
-            android:id="@+id/rom_gb_6"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:gravity="end"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:maxLines="1"
-            android:textColor="#BBFFFFFF"
-            android:textSize="10sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/rom_zeile_7"
-        android:layout_width="match_parent"
-        android:layout_height="22dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:visibility="gone">
-
-        <ImageView
-            android:id="@+id/rom_icon_7"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:importantForAccessibility="no"
-            android:scaleType="fitCenter" />
-
-        <TextView
-            android:id="@+id/rom_gb_7"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:gravity="end"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:maxLines="1"
-            android:textColor="#BBFFFFFF"
-            android:textSize="10sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/rom_zeile_8"
-        android:layout_width="match_parent"
-        android:layout_height="22dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:visibility="gone">
-
-        <ImageView
-            android:id="@+id/rom_icon_8"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:importantForAccessibility="no"
-            android:scaleType="fitCenter" />
-
-        <TextView
-            android:id="@+id/rom_gb_8"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:gravity="end"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:maxLines="1"
-            android:textColor="#BBFFFFFF"
-            android:textSize="10sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/rom_zeile_9"
-        android:layout_width="match_parent"
-        android:layout_height="22dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:visibility="gone">
-
-        <ImageView
-            android:id="@+id/rom_icon_9"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:importantForAccessibility="no"
-            android:scaleType="fitCenter" />
-
-        <TextView
-            android:id="@+id/rom_gb_9"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:gravity="end"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:maxLines="1"
-            android:textColor="#BBFFFFFF"
-            android:textSize="10sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/rom_zeile_10"
-        android:layout_width="match_parent"
-        android:layout_height="22dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:visibility="gone">
-
-        <ImageView
-            android:id="@+id/rom_icon_10"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:importantForAccessibility="no"
-            android:scaleType="fitCenter" />
-
-        <TextView
-            android:id="@+id/rom_gb_10"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:gravity="end"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:maxLines="1"
-            android:textColor="#BBFFFFFF"
-            android:textSize="10sp" />
-    </LinearLayout>
+        android:layout_height="20dp"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="#4FC3F7"
+        android:textSize="11sp" />
 </LinearLayout>

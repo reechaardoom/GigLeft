@@ -6,13 +6,13 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.format.DateFormat
 import android.util.SizeF
-import android.view.View
 import android.widget.RemoteViews
 import java.util.Date
 
@@ -22,37 +22,26 @@ import java.util.Date
  *   1×1 → MINI, 2×1 / 3×1 → KLEIN, 2×2 / 3×2 → MITTEL, 3×3 → GROSS,
  *   1×3 → SCHMAL_HOCH, 2×3 → HOCH
  *
- * [layout] ist die normale Ansicht, [romLayout] die Ansicht mit ROM-Liste
- * (nur wenn ein ROM-Ordner gewählt ist). Für die ROM-Liste: [oben] = Platz in dp
- * über der Liste, [zeile] = Höhe einer Zeile in dp.
+ * [layout] ist die normale Ansicht. [romLayout] ist die Ansicht mit der scrollbaren
+ * Liste der System-Ordner (nur wenn ein ROM-Ordner gewählt ist), [kachel] das Layout
+ * einer Zeile darin.
  */
 enum class Groesse(
     val layout: Int,
     val abBreite: Float,
     val abHoehe: Float,
     val romLayout: Int? = null,
-    val oben: Float = 0f,
-    val zeile: Float = 0f,
+    val kachel: Int? = null,
 ) {
     MINI(R.layout.widget_mini, 0f, 0f),
     KLEIN(R.layout.widget_klein, 120f, 0f),
     MITTEL(R.layout.widget_speicher, 120f, 120f),
     // Breite 1 statt 0, damit Android 1×3 eindeutig von 1×1 unterscheidet
-    SCHMAL_HOCH(R.layout.widget_mini, 1f, 210f, R.layout.widget_roms_schmal, 42f, 22f),
-    HOCH(R.layout.widget_speicher, 120f, 210f, R.layout.widget_roms_hoch, 85f, 23f),
-    GROSS(R.layout.widget_gross, 210f, 210f, R.layout.widget_roms, 100f, 25f);
-
-    /** Wie viele ROM-Zeilen bei dieser Höhe (dp) passen. */
-    fun zeilenFuer(hoehe: Float): Int =
-        if (zeile <= 0f) 0 else ((hoehe - oben) / zeile).toInt().coerceIn(3, MAX_ZEILEN)
+    SCHMAL_HOCH(R.layout.widget_mini, 1f, 210f, R.layout.widget_roms_schmal, R.layout.kachel_schmal),
+    HOCH(R.layout.widget_speicher, 120f, 210f, R.layout.widget_roms_hoch, R.layout.kachel_hoch),
+    GROSS(R.layout.widget_gross, 210f, 210f, R.layout.widget_roms, R.layout.kachel_gross);
 
     companion object {
-        /** So viele ROM-Zeilen gibt es höchstens in den Layouts. */
-        const val MAX_ZEILEN = 10
-
-        /** Höhen (dp), für die es bei den hohen Stufen je eine eigene Variante gibt. */
-        val HOEHEN = floatArrayOf(210f, 260f, 310f, 360f)
-
         /**
          * Für Android 11: passende Stufe, die der Widget-Größe am nächsten kommt
          * (so wählt auch Android 12+ aus den mitgegebenen Stufen).
@@ -70,6 +59,9 @@ class SpeicherWidget : AppWidgetProvider() {
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         ids.forEach { zeichnen(ctx, mgr, it) }
         RomScanJob.planen(ctx)
+        // Cocoon baut ein neues Widget nach dem Bearbeiten noch einmal auf und zeigt dann
+        // den Platzhalter – deshalb später zusätzlich nachzeichnen (20 s und 60 s).
+        RomScanJob.nachzeichnen(ctx)
 
         // Manche Launcher (z. B. Cocoon) bauen das Widget beim Hinzufügen erst nach
         // dem ersten Update auf – dann bleibt es leer. Deshalb danach mehrfach nachzeichnen.
@@ -97,8 +89,8 @@ class SpeicherWidget : AppWidgetProvider() {
     override fun onReceive(ctx: Context, intent: Intent) {
         super.onReceive(ctx, intent)
         if (intent.action == ACTION_REFRESH) {
-            alleAktualisieren(ctx)
             RomScanJob.jetzt(ctx) // ROM-Größen gleich mit neu berechnen
+            alleAktualisieren(ctx) // danach zeichnen, damit der Knopf "Scannt …" zeigt
         }
     }
 
@@ -107,8 +99,10 @@ class SpeicherWidget : AppWidgetProvider() {
 
         fun alleAktualisieren(ctx: Context) {
             val mgr = AppWidgetManager.getInstance(ctx)
-            mgr.getAppWidgetIds(ComponentName(ctx, SpeicherWidget::class.java))
-                .forEach { zeichnen(ctx, mgr, it) }
+            val ids = mgr.getAppWidgetIds(ComponentName(ctx, SpeicherWidget::class.java))
+            ids.forEach { zeichnen(ctx, mgr, it) }
+            // Inhalt der Listen neu laden (neues Scan-Ergebnis)
+            mgr.notifyAppWidgetViewDataChanged(ids, R.id.widget_liste)
         }
 
         private fun zeichnen(ctx: Context, mgr: AppWidgetManager, id: Int) {
@@ -116,41 +110,29 @@ class SpeicherWidget : AppWidgetProvider() {
             val sd = Speicher.sdKarte(ctx)
 
             val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                // Android 12+: alle Stufen mitgeben, Android wählt selbst die passende.
-                // Die hohen Stufen gibt es in mehreren Höhen mit unterschiedlich vielen
-                // ROM-Zeilen – so muss der Launcher uns die Höhe nicht melden (Cocoon tut das
-                // bei neu hinzugefügten Widgets nicht zuverlässig).
+                // Android 12+: alle Stufen mitgeben, Android wählt selbst die passende
                 val varianten = LinkedHashMap<SizeF, RemoteViews>()
                 for (g in Groesse.entries) {
-                    if (g.romLayout == null) {
-                        varianten[SizeF(g.abBreite, g.abHoehe)] = ansicht(ctx, g, intern, sd, 0)
-                    } else {
-                        for (h in Groesse.HOEHEN) {
-                            val hoehe = maxOf(h, g.abHoehe)
-                            varianten[SizeF(g.abBreite, hoehe)] = ansicht(ctx, g, intern, sd, g.zeilenFuer(hoehe))
-                        }
-                    }
+                    varianten[SizeF(g.abBreite, g.abHoehe)] = ansicht(ctx, g, intern, sd, id)
                 }
                 RemoteViews(varianten)
             } else {
-                // Android 11: Stufe und Zeilen aus den gemeldeten Maßen bestimmen
+                // Android 11: Stufe aus den gemeldeten Maßen bestimmen
                 val o = mgr.getAppWidgetOptions(id)
                 val b = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).toFloat()
                 val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).toFloat()
-                val g = Groesse.fuer(b, h)
-                ansicht(ctx, g, intern, sd, g.zeilenFuer(h))
+                ansicht(ctx, Groesse.fuer(b, h), intern, sd, id)
             }
-            mgr.updateAppWidget(id, views)
+            try {
+                mgr.updateAppWidget(id, views)
+            } catch (_: Exception) {
+                // Launcher nicht erreichbar – beim nächsten Update erneut
+            }
         }
-
-        private val zeilen = intArrayOf(R.id.rom_zeile_1, R.id.rom_zeile_2, R.id.rom_zeile_3, R.id.rom_zeile_4, R.id.rom_zeile_5, R.id.rom_zeile_6, R.id.rom_zeile_7, R.id.rom_zeile_8, R.id.rom_zeile_9, R.id.rom_zeile_10)
-        private val icons = intArrayOf(R.id.rom_icon_1, R.id.rom_icon_2, R.id.rom_icon_3, R.id.rom_icon_4, R.id.rom_icon_5, R.id.rom_icon_6, R.id.rom_icon_7, R.id.rom_icon_8, R.id.rom_icon_9, R.id.rom_icon_10)
-        private val namen = intArrayOf(R.id.rom_name_1, R.id.rom_name_2, R.id.rom_name_3, R.id.rom_name_4, R.id.rom_name_5, R.id.rom_name_6, R.id.rom_name_7, R.id.rom_name_8, R.id.rom_name_9, R.id.rom_name_10)
-        private val groessen = intArrayOf(R.id.rom_gb_1, R.id.rom_gb_2, R.id.rom_gb_3, R.id.rom_gb_4, R.id.rom_gb_5, R.id.rom_gb_6, R.id.rom_gb_7, R.id.rom_gb_8, R.id.rom_gb_9, R.id.rom_gb_10)
 
         /** Baut die Ansicht einer Stufe. Nur IDs setzen, die es im Layout gibt! */
         private fun ansicht(
-            ctx: Context, g: Groesse, intern: Belegung, sd: Belegung?, zeilenAnzahl: Int
+            ctx: Context, g: Groesse, intern: Belegung, sd: Belegung?, widgetId: Int
         ): RemoteViews {
             // Mit gewähltem ROM-Ordner zeigen 1×3, 2×3 und 3×3 die ROM-Liste
             val romLayout = if (RomOrdner.gesetzt(ctx)) g.romLayout else null
@@ -169,7 +151,14 @@ class SpeicherWidget : AppWidgetProvider() {
                     v.setTextViewText(R.id.intern_wert, Speicher.belegtText(intern))
                     v.setTextViewText(R.id.sd_wert, sd?.let { Speicher.belegtText(it) } ?: keineSd)
                 }
-                romListe(ctx, v, zeilenAnzahl, mitNamen = g != Groesse.SCHMAL_HOCH)
+                if (g != Groesse.SCHMAL_HOCH) v.setTextViewText(R.id.rom_titel, RomOrdner.titel(ctx))
+                romListe(ctx, v, g, widgetId)
+                val scanText = when {
+                    g == Groesse.SCHMAL_HOCH -> if (RomScanJob.laeuft) "…" else "↻"
+                    RomScanJob.laeuft -> ctx.getString(R.string.rom_widget_scannt)
+                    else -> ctx.getString(R.string.rom_widget_scan)
+                }
+                v.setTextViewText(R.id.rom_scan, scanText)
             } else when (g) {
                 Groesse.MINI, Groesse.KLEIN, Groesse.SCHMAL_HOCH -> {
                     v.setTextViewText(R.id.intern_wert, internProzent)
@@ -193,39 +182,47 @@ class SpeicherWidget : AppWidgetProvider() {
                 }
             }
 
-            // Antippen = neu laden
-            val intent = Intent(ctx, SpeicherWidget::class.java).setAction(ACTION_REFRESH)
-            val pi = PendingIntent.getBroadcast(
-                ctx, 0, intent,
+            // Neu laden (+ ROM-Scan)
+            val neuLaden = PendingIntent.getBroadcast(
+                ctx, 0, Intent(ctx, SpeicherWidget::class.java).setAction(ACTION_REFRESH),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            v.setOnClickPendingIntent(R.id.root, pi)
+            if (romLayout != null) {
+                // ROM-Ansicht: Knopf unten scannt neu, Kacheln öffnen ihren Ordner,
+                // der Rest des Widgets öffnet die App
+                v.setOnClickPendingIntent(R.id.rom_scan, neuLaden)
+                val app = PendingIntent.getActivity(
+                    ctx, 0, Intent(ctx, MainActivity::class.java),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                v.setOnClickPendingIntent(R.id.root, app)
+            } else {
+                // Antippen = neu laden
+                v.setOnClickPendingIntent(R.id.root, neuLaden)
+            }
             return v
         }
 
-        /** Füllt die ROM-Liste (größte Ordner zuerst), höchstens [anzahl] Zeilen. */
-        private fun romListe(ctx: Context, v: RemoteViews, anzahl: Int, mitNamen: Boolean) {
-            if (mitNamen) v.setTextViewText(R.id.rom_titel, RomOrdner.titel(ctx))
-            val liste = RomOrdner.ergebnis(ctx)
+        /** Verbindet die scrollbare Liste mit dem RomListeService. */
+        private fun romListe(ctx: Context, v: RemoteViews, g: Groesse, widgetId: Int) {
+            val kachel = g.kachel ?: return
+            // Eigene Adresse pro Widget und Stufe, damit Android jede Liste einzeln verwaltet
+            val dienst = Intent(ctx, RomListeService::class.java)
+                .putExtra(RomListeService.EXTRA_KACHEL, kachel)
+                .setData(Uri.parse("gigleft://liste/$widgetId/${g.name}"))
+            v.setRemoteAdapter(R.id.widget_liste, dienst)
 
-            if (liste.isEmpty()) {
-                val hinweis = if (RomOrdner.stand(ctx) == 0L) R.string.rom_scannt else R.string.rom_leer
-                v.setTextViewText(R.id.rom_hinweis, ctx.getString(hinweis))
-                v.setViewVisibility(R.id.rom_hinweis, View.VISIBLE)
-            }
+            // Hinweis, solange die Liste leer ist
+            val hinweis = if (RomOrdner.stand(ctx) == 0L) R.string.rom_scannt else R.string.rom_leer
+            v.setTextViewText(R.id.rom_hinweis, ctx.getString(hinweis))
+            v.setEmptyView(R.id.widget_liste, R.id.rom_hinweis)
 
-            for (i in zeilen.indices) {
-                val eintrag = if (i < anzahl) liste.getOrNull(i) else null
-                if (eintrag == null) {
-                    v.setViewVisibility(zeilen[i], View.GONE)
-                    continue
-                }
-                val konsole = Systeme.erkennen(eintrag.ordner)
-                v.setViewVisibility(zeilen[i], View.VISIBLE)
-                v.setImageViewResource(icons[i], konsole.icon)
-                if (mitNamen) v.setTextViewText(namen[i], konsole.name)
-                v.setTextViewText(groessen[i], Speicher.groesse(eintrag.bytes))
-            }
+            // Vorlage für das Antippen einer Kachel; die Kachel ergänzt die Ordner-ID
+            val vorlage = PendingIntent.getActivity(
+                ctx, 0, Intent(ctx, OrdnerOeffnen::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+            )
+            v.setPendingIntentTemplate(R.id.widget_liste, vorlage)
         }
     }
 }

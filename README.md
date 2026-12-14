@@ -20,12 +20,17 @@ Made for the **AYN Thor** with the **Cocoon** frontend, but it works on any Andr
   - **2×2**: big percentages plus used / total GB
   - **3×3**: "GigLeft" header, used, total and free space for both
   - **With a ROM folder chosen**, the tall sizes show your ROM folders:
-    - **3×3**: internal and SD side by side, below them the largest system folders with pixel-art console icons
+    - **3×3**: internal and SD side by side, below them a scrollable list of your system folders as tiles with pixel-art console icons
     - **2×3**: the same in a narrower layout
     - **1×3**: percentages on top, below them icons and sizes
-    - as many folders as fit into the widget's height (up to 10)
-- **Optional ROM folder breakdown:** pick your ROM folder in the app; the app lists every system folder with its icon and size, and the tall widget sizes show which systems take up the most space (e.g. PS2 84 GB, Switch 61 GB …). Folders are recognised by name (`ps2`, `PS2`, `playstation2`, …); unknown folders get a neutral controller icon
-- **Tap to refresh**; also refreshes automatically every 30 minutes
+    - largest folders first, swipe to scroll through all of them
+    - **tap a system** to open its folder in your file manager (Files, Solid Explorer, …)
+    - **↻ Rescan** button at the bottom; tapping anywhere else opens the app
+- **Optional ROM folder breakdown:** pick your ROM folder in the app; the app lists every system folder with its icon and size, and the tall widget sizes show which systems take up the most space (e.g. PS2 84 GB, Switch 61 GB …). Folders are recognised by name (`ps2`, `PS2`, `playstation2`, …) – around 90 systems with the usual folder names of ES-DE, RetroArch, Daijisho and others. The 15 most common have their own pixel-art icon, the rest a neutral controller icon. Folders that are not a system (`themes`, `bios`, `downloaded_media`, …) are hidden; the app lists what was hidden. If one system has several folders (e.g. `nes` and `famicom`), each is shown with its folder name
+- **Open a system folder** with one tap, in the app (also with the controller) or in the widget – to look inside, nothing more. GigLeft never deletes or changes files
+- **Rescan** in the app and in the widget; the ROM folder is also rescanned automatically every 6 hours
+- **Tap to refresh** (small sizes); also refreshes automatically every 30 minutes
+- **Loading animation** made of the console icons while the launcher builds the widget
 - **App view** with animated rings, black background, landscape layout for the Thor's top screen
 - Shows "not inserted" when no SD card is present
 - **English and German**, follows the system language
@@ -35,7 +40,7 @@ Made for the **AYN Thor** with the **Cocoon** frontend, but it works on any Andr
 
 GigLeft requests **no permissions**: no internet, no general file access, no analytics. It only reads used and total storage size from the system.
 
-The ROM folder feature is optional. If you use it, you pick one folder in Android's own folder picker, and GigLeft gets read access to **that folder only**. It reads folder names and file sizes, never file contents. You can remove the folder in the app at any time, which also gives the access back.
+The ROM folder feature is optional. If you use it, you pick one folder in Android's own folder picker, and GigLeft gets read access to **that folder only**. It reads folder names and file sizes, never file contents. When you open a system folder, GigLeft passes read access to that folder to the file manager you choose. You can remove the folder in the app at any time, which also gives the access back.
 
 ## Install
 

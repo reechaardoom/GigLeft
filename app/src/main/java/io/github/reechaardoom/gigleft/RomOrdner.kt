@@ -7,8 +7,12 @@ import android.provider.DocumentsContract
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Ein Unterordner des ROM-Ordners mit seiner Gesamtgröße in Bytes. */
-data class RomEintrag(val ordner: String, val bytes: Long)
+/**
+ * Ein Unterordner des ROM-Ordners mit seiner Gesamtgröße in Bytes.
+ * [id] ist die Document-ID des Ordners (zum Öffnen im Datei-Manager);
+ * bei Ergebnissen aus 1.1 fehlt sie und wird aus dem Namen abgeleitet.
+ */
+data class RomEintrag(val ordner: String, val bytes: Long, val id: String? = null)
 
 /**
  * Der optionale ROM-Ordner.
@@ -61,14 +65,32 @@ object RomOrdner {
         return ctx.getString(R.string.rom_titel, name, ort)
     }
 
-    /** Letztes Scan-Ergebnis, größte Ordner zuerst. Leer, wenn noch nicht gescannt. */
-    fun ergebnis(ctx: Context): List<RomEintrag> {
+    /**
+     * Document-ID eines Unterordners. Fehlt sie (Ergebnis aus 1.1), wird sie aus
+     * dem gewählten Ordner und dem Namen gebaut: "primary:Roms" + "nes" → "primary:Roms/nes".
+     */
+    fun ordnerId(ctx: Context, e: RomEintrag): String? {
+        e.id?.let { return it }
+        val wurzelId = uri(ctx)?.let { DocumentsContract.getTreeDocumentId(it) } ?: return null
+        return if (wurzelId.endsWith(":")) wurzelId + e.ordner else wurzelId.trimEnd('/') + "/" + e.ordner
+    }
+
+    /** Letztes Scan-Ergebnis, nur erkannte Systeme, größte zuerst. Leer, wenn noch nicht gescannt. */
+    fun ergebnis(ctx: Context): List<RomEintrag> =
+        alle(ctx).filter { Systeme.erkennen(it.ordner) != null }
+
+    /** Ordner, die kein bekanntes System sind und deshalb ausgeblendet werden (größte zuerst). */
+    fun ausgeblendetEintraege(ctx: Context): List<RomEintrag> =
+        alle(ctx).filter { Systeme.erkennen(it.ordner) == null }
+
+    /** Alle Unterordner aus dem letzten Scan, auch die ausgeblendeten. */
+    private fun alle(ctx: Context): List<RomEintrag> {
         val json = prefs(ctx).getString(KEY_ERGEBNIS, null) ?: return emptyList()
         return try {
             val arr = JSONArray(json)
             (0 until arr.length()).map {
                 val o = arr.getJSONObject(it)
-                RomEintrag(o.getString("n"), o.getLong("b"))
+                RomEintrag(o.getString("n"), o.getLong("b"), o.optString("d").ifEmpty { null })
             }
         } catch (_: Exception) {
             emptyList()
@@ -94,13 +116,13 @@ object RomOrdner {
             val liste = mutableListOf<RomEintrag>()
             for (ordner in eintraege) {
                 if (abbrechen()) return false
-                liste += RomEintrag(ordner.name, groesse(ctx, wurzel, ordner.id, abbrechen))
+                liste += RomEintrag(ordner.name, groesse(ctx, wurzel, ordner.id, abbrechen), ordner.id)
             }
             liste.sortByDescending { it.bytes }
 
             val arr = JSONArray()
             liste.filter { it.bytes > 0 }.forEach {
-                arr.put(JSONObject().put("n", it.ordner).put("b", it.bytes))
+                arr.put(JSONObject().put("n", it.ordner).put("b", it.bytes).put("d", it.id))
             }
             prefs(ctx).edit()
                 .putString(KEY_ERGEBNIS, arr.toString())

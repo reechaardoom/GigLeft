@@ -2,7 +2,7 @@
 <!-- Startet als 2×2, lässt sich auf 1×1 verkleinern und bis 3×3 vergrößern -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_beschreibung"
-    android:initialLayout="@layout/widget_speicher"
+    android:initialLayout="@layout/widget_laden"
     android:previewLayout="@layout/widget_speicher"
     android:minWidth="60dp"
     android:minHeight="60dp"

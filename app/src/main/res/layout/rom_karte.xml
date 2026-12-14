@@ -75,4 +75,27 @@
         android:layout_marginTop="10dp"
         android:orientation="vertical" />
 
+    <!-- Ordner, die kein System sind (themes, media …): Kopfzeile zum Auf-/Zuklappen -->
+    <TextView
+        android:id="@+id/rom_ausgeblendet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="?android:attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="10dp"
+        android:textColor="#99FFFFFF"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/rom_ausgeblendet_liste"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:alpha="0.6"
+        android:orientation="vertical"
+        android:visibility="gone" />
+
 </LinearLayout>

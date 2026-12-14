@@ -29,4 +29,9 @@
     <string name="rom_leer">Keine Unterordner gefunden.</string>
     <string name="rom_neu_scannen">Neu scannen</string>
     <string name="rom_status_laeuft">%1$s · wird gescannt … · letzter Stand %2$s</string>
+    <string name="rom_widget_scan">↻ Neu scannen</string>
+    <string name="rom_widget_scannt">Scannt …</string>
+    <string name="rom_oeffnen_fehler">Kein Datei-Manager gefunden, der diesen Ordner öffnen kann</string>
+    <string name="rom_ausgeblendet_zu">▸ Ausgeblendete Ordner (%1$d), kein bekanntes System</string>
+    <string name="rom_ausgeblendet_auf">▾ Ausgeblendete Ordner (%1$d), kein bekanntes System</string>
 </resources>
